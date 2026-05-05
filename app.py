@@ -8,7 +8,7 @@ from datetime import datetime
 
 # KONFIGURASI UI
 st.set_page_config(
-    page_title="HikeOptima Pro | Solusi Optimasi Pendakian",
+    page_title="HikeOptima",
     page_icon="🧗",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -207,7 +207,7 @@ def draw_metric(label, value, delta=None, color="#ffffff"):
 
 def main():
     # Judul
-    st.markdown("<h1 style='margin-bottom: 0;'>HikeOptima Pro</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='margin-bottom: 0;'>HikeOptima</h1>", unsafe_allow_html=True)
     st.markdown("<p style='color: #94a3b8; font-size: 1.1rem;'>Strategi Optimasi Knapsack untuk Perlengkapan Gunung</p>", unsafe_allow_html=True)
     
     # Sidebar
@@ -253,10 +253,10 @@ def main():
             accuracy = (g['value'] / bf['value'] * 100) if bf['value'] > 0 else 100
             
             with kpi1:
-                draw_metric("Nilai Optimal", bf['value'], "Maksimum Absolut", "#10b981")
+                draw_metric("Nilai Optimal (Brute Force)", bf['value'], "Maksimum Absolut", "#10b981")
             with kpi2:
                 delta_text = f"<span style='color: {'#10b981' if diff == 0 else '#ef4444'}'>{'-' if diff == 0 else f'Selisih -{diff}'} dari optimal</span>"
-                draw_metric("Nilai Greedy", g['value'], delta_text, "#4f46e5")
+                draw_metric("Nilai Greedy (Cara Cepat)", g['value'], delta_text, "#4f46e5")
             with kpi3:
                 draw_metric("Akurasi Algoritma", f"{accuracy:.1f}%", "Greedy vs BF")
             with kpi4:
@@ -296,7 +296,7 @@ def main():
                     margin=dict(l=0, r=0, t=30, b=0),
                     height=300,
                     yaxis_type="log",
-                    yaxis_title="Waktu (ms) - Skala Log"
+                    yaxis_title="Waktu (ms)"
                 )
                 st.plotly_chart(fig_time, use_container_width=True)
 
@@ -318,8 +318,8 @@ def main():
                 st.dataframe(pd.DataFrame(bf['breakdown']), use_container_width=True, hide_index=True)
             st.markdown("<div style='margin: 40px 0;'></div>", unsafe_allow_html=True)
 
-            # Baris 4: Analisis Cerdas (Enhanced)
-            st.markdown("### Analisis Cerdas dan Laporan Teknis")
+            # Baris 4: Analisis
+            st.markdown("### Analisis")
             
             n_items = len(st.session_state.dataset)
             speed_ratio = res['bf_time']/res['g_time']
@@ -349,16 +349,9 @@ def main():
                             Hal ini menunjukkan seberapa padat algoritma dapat mengalokasikan ruang yang tersedia untuk memaksimalkan nilai utilitas perlengkapan.
                         </p>
                     </div>
-                </div>
-                <hr style="border-color: #2d333d; margin: 25px 0;">
-                <div style="background: rgba(79, 70, 229, 0.1); padding: 20px; border-radius: 8px; border: 1px solid rgba(79, 70, 229, 0.2);">
-                    <h4 style="margin-top: 0; color: #ffffff;">Rekomendasi Strategis</h4>
-                    <p style="font-size: 1rem; margin-bottom: 0;">
-                        {'<b>Gunakan Brute Force:</b> Karena selisih nilai ditemukan dan jumlah item masih di bawah 25, Brute Force adalah pilihan bijak untuk memastikan tidak ada perlengkapan krusial yang tertinggal.' if diff > 0 else '<b>Gunakan Greedy:</b> Karena hasilnya identik dengan Brute Force namun jauh lebih cepat, Greedy adalah pemenang mutlak untuk dataset ini. Anda mendapatkan hasil terbaik tanpa beban komputasi.'}
-                    </p>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+                    </div>
+                    </div>
+                    """, unsafe_allow_html=True)
 
         else:
             # Tampilan Awal (Dataset langsung tampil)
