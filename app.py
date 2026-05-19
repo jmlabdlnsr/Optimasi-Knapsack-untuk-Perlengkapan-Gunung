@@ -104,7 +104,11 @@ st.markdown("""
 
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
-    header {visibility: hidden;}
+
+    /* Header Streamlit tetap ditampilkan agar tombol sidebar mobile bisa dibuka lagi. */
+    header[data-testid="stHeader"] {
+        background: transparent;
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -122,6 +126,8 @@ def load_data():
 
 def run_greedy(df, capacity):
     items = df.copy()
+    # Greedy memilih item berdasarkan rasio manfaat per berat.
+    # Prioritas ikut dikalikan agar barang penting lebih didahulukan.
     items['rasio'] = (items['nilai'] * items['prioritas']) / items['berat']
     items = items.sort_values(by='rasio', ascending=False)
     
@@ -131,6 +137,8 @@ def run_greedy(df, capacity):
     logs = []
     
     for _, item in items.iterrows():
+        # Ambil item jika masih muat dalam kapasitas tas.
+        # Jika tidak muat, item dilewati tanpa mencoba kombinasi lain.
         if current_w + item['berat'] <= capacity:
             selected.append(item.to_dict())
             current_w += item['berat']
@@ -149,12 +157,16 @@ def run_brute_force(df, capacity):
     count = 0
     history = []
     
+    # Brute Force mencoba semua subset item dari ukuran 0 sampai n.
+    # Cara ini menjamin solusi optimal, tetapi jumlah kombinasi tumbuh 2^n.
     for r in range(n + 1):
         for combo in itertools.combinations(items_list, r):
             count += 1
             w = sum(i['berat'] for i in combo)
             if w <= capacity:
                 v = sum(i['nilai'] for i in combo)
+                # Jika kombinasi valid dan nilainya lebih tinggi,
+                # simpan sebagai kandidat solusi terbaik yang baru.
                 if v > best_v:
                     best_v = v
                     best_combo = combo
